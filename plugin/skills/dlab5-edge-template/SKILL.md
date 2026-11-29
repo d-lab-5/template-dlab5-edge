@@ -95,6 +95,14 @@ public `<product>-shared` repository, made from `d-lab-5/template-dlab5-shared`
 and built into docs.dlab5.net; the edge cites them as "ADR-00NN in
 `<product>-shared`". See the `dlab5-shared-docs` skill.
 
+## The page
+
+- **Every subscreen has a way back.** A view opened from another, a panel and
+  a dialog each show a **Back** or **Cancel** where the eye starts: top left
+  on a view, beside the main button in a dialog, and Escape closes a dialog.
+  Back returns to the view it came from, else to its parent. The cloud's
+  pages follow the same rule (the `dlab5-cloud-template` skill).
+
 ## Wire rules (docs/specs/edge-cloud-api.md in the cloud)
 
 - Every call carries `X-Edge-Version`; **426** means update the edge.
