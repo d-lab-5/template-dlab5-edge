@@ -71,6 +71,22 @@ shows the core's loading card; polling and the streaming answer stay quiet.
 Give the tool's own buttons `data-help` too, never `title=`. Those three are optional: an
 edge whose settings.py predates them works unchanged.
 
+**Where stage and prod meet is `SYNC_SCOPE`.** `"merged"` (the default) keeps
+one local copy of each A-Box and syncs it with every linked connection, so
+what is added in stage reaches prod. `"per-connection"` gives each connection
+its own folder (`<data>/<connection>/`, from `knowledge.scope_dir()`), syncs
+it with that connection alone, and lets the page switch between them: put
+`<div id="edge-env"></div>` in the side bar, name the clouds in
+`ENVIRONMENTS = {"prod": "https://<site>", "stage": "https://stage.<site>"}`,
+and drop the tool's caches in `routes.ON_SWITCH`. A tool keeping files of its
+own uses `scope_dir()`, never `data_dir()`, for them; keys stay in
+`data_dir()`. Spaces are matched by name once, then by id
+(`.sync/<connection>/spaces.json`), so a rename in the cloud keeps the local
+graph; one removed there is reported `gone`, never deleted. `sync.listing()`
+gives the space list without a call. Linking needs only the cloud's site: it
+publishes `/.well-known/dlab5-edge.json` (`scripts/well-known.mjs` in the
+cloud template), which `cloud.discover()` reads.
+
 Copy the cloud's `packages/ontology` (tbox/, shapes/) into `edge/ontology/`
 so the edge validates A-Boxes exactly as the cloud does.
 
@@ -78,6 +94,14 @@ so the edge validates A-Boxes exactly as the cloud does.
 public `<product>-shared` repository, made from `d-lab-5/template-dlab5-shared`
 and built into docs.dlab5.net; the edge cites them as "ADR-00NN in
 `<product>-shared`". See the `dlab5-shared-docs` skill.
+
+## The page
+
+- **Every subscreen has a way back.** A view opened from another, a panel and
+  a dialog each show a **Back** or **Cancel** where the eye starts: top left
+  on a view, beside the main button in a dialog, and Escape closes a dialog.
+  Back returns to the view it came from, else to its parent. The cloud's
+  pages follow the same rule (the `dlab5-cloud-template` skill).
 
 ## Wire rules (docs/specs/edge-cloud-api.md in the cloud)
 
@@ -106,6 +130,21 @@ and built into docs.dlab5.net; the edge cites them as "ADR-00NN in
 - **`core/` fixes belong upstream**: the localhost-only guard (DNS rebinding)
   was first made in a tool's core/ and would have been lost on update; the
   layer now installs it itself, and python-tool-template got a PR.
+- **An edge looks like its cloud, not like the edge it was copied from.**
+  Maker-5's edge took digitalhome-pro-edge's green and IBM Plex and its
+  cloud kept the template's slate and sky blue: one product, two looks.
+  Redefine the core tokens in the tool's `static/style.css` with the
+  cloud's `packages/site/src/styles/tokens.css` values (light and dark, the
+  same font), and match the icon, `manifest.webmanifest` and the
+  `theme-color` meta. Both start in the device's theme until the person
+  chooses (core.js on the edge, the pre-paint script in the cloud's
+  `gatsby-ssr.tsx`). The brand pairs with the cloud's: `<Product> edge`
+  beside the cloud's domain.
+- **`TENANT_NOUN` and `SPACE_NOUN` in settings.py are the cloud's words.**
+  Change them together with the cloud's `packages/i18n`, and the edge's own
+  page texts with them (Maker-5: organisation and workspace; the edge's
+  side list says "Workspaces"). Routes, MCP tool names and their
+  parameters keep their old names, so clients keep working.
 - On a ROS 2 workstation, run tests with `./test.sh` (it unsets PYTHONPATH),
   never bare pytest.
 
@@ -151,4 +190,5 @@ push the cloud repo. Raise the cloud's `MIN_EDGE_VERSION` only afterwards.
 In template-dlab5-edge: `./test.sh` makes a human, iot and robot edge from the
 base and the working tree, runs each tool's tests, starts it, checks the
 guard, and round-trips an update. `BASE_REF=HEAD` takes the base at a
-commit, for a base change that is not tagged yet.
+commit, for a base change that is not tagged yet. Copier refuses a dirty
+working tree here (`pathspec … did not match`): commit first, even as a wip.
